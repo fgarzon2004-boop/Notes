@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Notes",
+    "slug": "notes-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#FAF7F0"
+    },
+    "android": {
+      "package": "com.school.notesapp",
+      "adaptiveIcon": {
+        "backgroundColor": "#FAF7F0"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.school.notesapp"
+    }
+  }
+}
