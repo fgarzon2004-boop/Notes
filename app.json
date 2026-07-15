@@ -16,6 +16,11 @@
     },
     "ios": {
       "bundleIdentifier": "com.school.notesapp"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "cd184220-8b2c-484d-9db8-2be6ec7b4a72"
+      }
     }
   }
 }
