@@ -9,7 +9,15 @@ import {
   Platform,
   Alert,
 } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+} from 'firebase/auth';
+import { auth } from './firebaseConfig';
+
+function usernameToEmail(username) {
+  return `${username.toLowerCase()}@notes-app.local`;
+}
 
 export default function LoginScreen({ onLogin, onNeedsProfileSetup }) {
   const [mode, setMode] = useState('login'); // 'login' or 'signup'
@@ -25,34 +33,38 @@ export default function LoginScreen({ onLogin, onNeedsProfileSetup }) {
       return;
     }
 
+    const email = usernameToEmail(user);
     setBusy(true);
     try {
-      const key = `account:${user.toLowerCase()}`;
-      const existing = await AsyncStorage.getItem(key);
-
       if (mode === 'signup') {
-        if (existing) {
-          Alert.alert('Account exists', 'That username is already taken.');
-          return;
-        }
-        await AsyncStorage.setItem(key, JSON.stringify({ password }));
+        await createUserWithEmailAndPassword(auth, email, password);
         onNeedsProfileSetup(user);
       } else {
-        if (!existing) {
-          Alert.alert('No account found', 'Try creating an account instead.');
-          return;
-        }
-        const saved = JSON.parse(existing);
-        if (saved.password !== password) {
-          Alert.alert('Wrong password', 'Please try again.');
-          return;
-        }
+        await signInWithEmailAndPassword(auth, email, password);
         onLogin(user);
       }
     } catch (e) {
-      Alert.alert('Something went wrong', 'Please try again.');
+      Alert.alert('Something went wrong', firebaseErrorMessage(e));
     } finally {
       setBusy(false);
+    }
+  }
+
+  function firebaseErrorMessage(e) {
+    switch (e.code) {
+      case 'auth/email-already-in-use':
+        return 'That username is already taken.';
+      case 'auth/invalid-credential':
+      case 'auth/wrong-password':
+        return 'Wrong password. Please try again.';
+      case 'auth/user-not-found':
+        return 'No account found. Try creating an account instead.';
+      case 'auth/weak-password':
+        return 'Password should be at least 6 characters.';
+      case 'auth/invalid-email':
+        return 'Please enter a valid username.';
+      default:
+        return 'Please try again.';
     }
   }
 
@@ -61,7 +73,7 @@ export default function LoginScreen({ onLogin, onNeedsProfileSetup }) {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <Text style={styles.title}>Scribbly</Text>
+      <Text style={styles.title}>Notes</Text>
       <Text style={styles.subtitle}>
         {mode === 'login' ? 'Log in to continue' : 'Create an account'}
       </Text>
@@ -189,4 +201,3 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 });
-
